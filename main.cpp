@@ -84,19 +84,21 @@ void transformPointer(Vector2D& pos) {
     const auto        NEWWIN = Desktop::viewState()->hitTest().windowAt(COORDS, Desktop::View::RESERVED_EXTENTS | Desktop::View::INPUT_EXTENTS | Desktop::View::ALLOW_FLOATING);
 
     if (MON && g_warped.getMillis() > DELAY && !WARP.empty()) {
-        const auto LOCAL  = COORDSFLOORED - MON->m_position;
-        auto       BOX    = MON->logicalBox().expand(-HOTSPOT - 1);
-        auto       MID    = BOX.middle();
-        bool       BONKED = !BOX.containsPoint(COORDSFLOORED);
+        const auto LOCAL = COORDSFLOORED - MON->m_position;
+        auto       BOX   = MON->logicalBox().expand(-HOTSPOT - 1);
+        if (WARP.contains('r'))
+            BOX = MON->logicalBoxMinusReserved().expand(-HOTSPOT - 1);
+        auto MID    = BOX.middle();
+        bool BONKED = !BOX.containsPoint(COORDSFLOORED);
         if (BONKED) {
             Math::eDirection DIR{Math::DIRECTION_DEFAULT};
-            if (BOX.containsPoint(COORDSFLOORED + Vector2D(1, 0)) && COORDS.x < MID.x)
+            if (COORDS.x < BOX.x)
                 DIR = Math::DIRECTION_LEFT;
-            else if (BOX.containsPoint(COORDSFLOORED + Vector2D(-1, 0)) && COORDS.x > MID.x)
+            else if (COORDS.x > BOX.x + BOX.w)
                 DIR = Math::DIRECTION_RIGHT;
-            else if (BOX.containsPoint(COORDSFLOORED + Vector2D(0, 1)) && COORDS.y < MID.y)
+            else if (COORDS.y < BOX.y)
                 DIR = Math::DIRECTION_UP;
-            else if (BOX.containsPoint(COORDSFLOORED + Vector2D(0, -1)) && COORDS.y > MID.y)
+            else if (COORDS.y > BOX.y + BOX.h)
                 DIR = Math::DIRECTION_DOWN;
             if (DIR != Math::DIRECTION_DEFAULT) {
                 const bool INTER = WARP.contains('i');
@@ -104,6 +106,8 @@ void transformPointer(Vector2D& pos) {
                     if (c == 'i') {
                         if (auto NEWMON = State::monitorState()->query().relativeTo(Desktop::focusState()->monitor()).inDirection(DIR).run(); NEWMON) {
                             auto NEWPOS = NEWMON->logicalBox().closestPoint(COORDS);
+                            if (WARP.contains('r'))
+                                NEWPOS = NEWMON->logicalBoxMinusReserved().closestPoint(COORDS);
                             g_warped.reset();
                             Pointer::mgr()->warpTo(NEWPOS);
                             return;
@@ -111,6 +115,8 @@ void transformPointer(Vector2D& pos) {
                     } else if (c == 'g') {
                         if (auto NEWMON = getMonitorAcrossGap(DIR, INTER); NEWMON) {
                             auto NEWPOS = NEWMON->logicalBox().closestPoint(COORDS);
+                            if (WARP.contains('r'))
+                                NEWPOS = NEWMON->logicalBoxMinusReserved().closestPoint(COORDS);
                             g_warped.reset();
                             Pointer::mgr()->warpTo(NEWPOS);
                             return;
@@ -157,7 +163,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     }
 
     HyprlandAPI::addConfigValueV2(PHANDLE, makeShared<Config::Values::CIntValue>("plugin:magnet:pad", "padding", 0));
-    HyprlandAPI::addConfigValueV2(PHANDLE, makeShared<Config::Values::CIntValue>("plugin:magnet:delay", "delay", 500));
+    HyprlandAPI::addConfigValueV2(PHANDLE, makeShared<Config::Values::CIntValue>("plugin:magnet:delay", "delay", 50));
     HyprlandAPI::addConfigValueV2(PHANDLE, makeShared<Config::Values::CStringValue>("plugin:magnet:edge", "edge", "t"));
     HyprlandAPI::addConfigValueV2(PHANDLE, makeShared<Config::Values::CStringValue>("plugin:magnet:warp", "warp", ""));
 
