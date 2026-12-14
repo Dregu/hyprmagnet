@@ -6,7 +6,7 @@
 #include <hyprland/src/Compositor.hpp>
 #include <hyprland/src/pointer/PointerManager.hpp>
 #include <hyprland/src/pointer/PointerTransformer.hpp>
-#include <hyprland/src/managers/input/InputManager.hpp>
+#include <hyprland/src/input/InputManager.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/config/shared/workspace/WorkspaceRuleManager.hpp>
@@ -127,7 +127,7 @@ void transformPointer(Vector2D& pos) {
         }
     }
 
-    if (g_pInputManager->m_lastFocusOnLS)
+    if (Input::mgr()->m_lastFocusOnLS)
         return;
 
     if (WIN && (!NEWWIN || WIN == NEWWIN) && WIN->m_ruleApplicator->m_tagKeeper.isTagged("magnet")) {
