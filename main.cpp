@@ -10,6 +10,7 @@
 #include <hyprland/src/desktop/state/FocusState.hpp>
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/config/shared/workspace/WorkspaceRuleManager.hpp>
+#include <hyprland/src/desktop/view/window/Window.hpp>
 #include <hyprland/src/layout/target/Target.hpp>
 #include <hyprland/src/state/MonitorState.hpp>
 #include <hyprland/src/output/Monitor.hpp>
@@ -17,7 +18,6 @@
 #include <hyprland/src/config/values/types/StringValue.hpp>
 #include <hyprland/src/config/shared/complex/ComplexDataType.hpp>
 #include <hyprland/src/helpers/math/Direction.hpp>
-//#include <hyprland/src/overview/Overview.hpp>
 
 inline HANDLE  PHANDLE = nullptr;
 
@@ -56,9 +56,6 @@ PHLMONITOR                       getMonitorAcrossGap(Math::eDirection dir, bool 
 }
 
 void transformPointer(Vector2D& pos) {
-    /*if (Overview::overview()->isOpen())
-        return;*/
-
     static auto       PPAD   = CConfigValue<Config::INTEGER>("plugin:magnet:pad");
     static auto       PDELAY = CConfigValue<Config::INTEGER>("plugin:magnet:delay");
     static auto       PEDGE  = CConfigValue<Config::STRING>("plugin:magnet:edge");
